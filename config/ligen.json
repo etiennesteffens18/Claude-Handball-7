@@ -119,6 +119,22 @@
       "namen": {
         "TSV N'hausen/F 2": "TSV Neuhausen/F. 2"
       }
+    },
+    {
+      "slug": "m-bl3-bw",
+      "name": "Männer Bezirksliga Staffel 3",
+      "kurz": "Bezirksliga 3",
+      "quelle": "h4a",
+      "org_id": 216,
+      "class_id": 162241,
+      "jugend": false,
+      "meine_teams": [
+        "TSV Neuhausen/F. 1898 3"
+      ],
+      "link": "https://www.handball4all.de/home/portal/baden-wuerttembergischer-hv#/league?ogId=216&lId=162241",
+      "namen": {
+        "TSV N'hausen/F 3": "TSV Neuhausen/F. 3"
+      }
     }
   ],
   "_beispiele_fuer_spaeter": [
