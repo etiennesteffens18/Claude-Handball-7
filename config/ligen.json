@@ -105,6 +105,19 @@
       "link": "https://www.handball4all.de/home/portal/baden-wuerttembergischer-hv#/league?ogId=216&lId=161126"
     },
     {
+      "slug": "m-162261-bw",
+      "name": "Männer 162261",
+      "kurz": "Liga 162261",
+      "quelle": "h4a",
+      "org_id": 216,
+      "class_id": 162261,
+      "jugend": false,
+      "meine_teams": [
+        "HSG Ostfildern 2"
+      ],
+      "link": "https://www.handball4all.de/home/portal/baden-wuerttembergischer-hv#/league?ogId=216&lId=162261"
+    },
+    {
       "slug": "m-vl1-bw",
       "name": "Männer-Verbandsliga Staffel 1",
       "kurz": "Verbandsliga 1",
