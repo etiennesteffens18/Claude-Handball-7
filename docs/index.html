@@ -70,6 +70,7 @@ a.ticker{color:var(--akzent);font-weight:700;text-decoration:none;white-space:no
   font-size:11px;font-weight:800;color:#fff}
 .form .S{background:var(--sieg)}.form .U{background:var(--remis)}.form .N{background:var(--nied)}
 .zwei{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tag-vr{display:inline-block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--s-liga);background:rgba(47,107,208,.1);border-radius:5px;padding:1px 5px;margin-right:2px}
 .mini{font-size:11px;color:var(--leise);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{white-space:nowrap}
@@ -267,7 +268,7 @@ function spielZeile(liga, sp, sichtTeam, zusatz){
   const hm=meinTeam(liga,sp.heimId)?" mein":"", gm=meinTeam(liga,sp.gastId)?" mein":"";
   return `<div class="spiel" data-spiel="${esc(liga.meta.slug)}|${esc(sp.id)}">
     <div class="h${hm}${sp.heim.length>22?" lang":""}">${umbruch(sp.heim)}</div><div class="${kl}">${esc(erg)}</div><div class="g${gm}${sp.gast.length>22?" lang":""}">${umbruch(sp.gast)}</div>
-    <div class="meta">${zusatz?esc(zusatz)+" · ":""}${esc(tagText(sp.datum))}${tickerLink(liga,sp)}${sp.hz?" · HZ "+esc(sp.hz):""}${sp.halle?" · "+esc(sp.halle):""}</div></div>`;
+    <div class="meta">${sp.mitgenommen?`<span class="tag-vr">aus ${esc(sp.phase||"Vorrunde")}</span> `:""}${zusatz?esc(zusatz)+" · ":""}${esc(tagText(sp.datum))}${tickerLink(liga,sp)}${sp.hz?" · HZ "+esc(sp.hz):""}${sp.halle?" · "+esc(sp.halle):""}</div></div>`;
 }
 
 // ------------------------------------------------------------- Seiten
@@ -416,8 +417,12 @@ function teamWerte(l,id){
   return w;
 }
 
+function mitGesamt(l){ return l&&l.gesamt?{...l,...l.gesamt,meta:l.meta,gesamtSicht:true}:l; }
 function seiteStatistik(){
-  const l=aktuelleLiga(); if(!l) return "";
+  const l0=aktuelleLiga(); if(!l0) return "";
+  const art=l0.gesamt?(S.statArt||"mr"):"mr", l=art==="ges"?mitGesamt(l0):l0;
+  const artChips=l0.gesamt?`<div class="umschalter" style="margin-top:12px"><button data-statart="mr" aria-pressed="${art==="mr"}">Meisterrunde</button><button data-statart="ges" aria-pressed="${art==="ges"}">Saison gesamt</button></div>
+    <div class="hinweis">${art==="mr"?"Nur die Spiele, die für die Tabelle der Meisterrunde zählen (mitgenommene Vorrundenspiele untereinander + Meisterrunde).":"Alle Saisonspiele der 6 Teams – Vorrunde 7/8 inklusive Spiele gegen ausgeschiedene Teams, plus Meisterrunde."}</div>`:"";
   const fertig=l.spiele.filter(s=>s.status==="beendet"&&s.hTore!=null);
   const toreGesamt=fertig.reduce((a,s)=>a+s.hTore+s.gTore,0);
   const heimSiege=fertig.filter(s=>s.hTore>s.gTore).length;
@@ -442,7 +447,7 @@ function seiteStatistik(){
   }
   html+=abschnittSchnitt(l)+abschnittVerlauf(l)+abschnittAuszeit(l)+abschnittZahl(l)+abschnittZusammenfassung(l);
   const nav=[...html.matchAll(/<h2 id="(st-[a-z]+)" data-nav="([^"]+)"/g)].map(m=>`<button class="chip" data-springe="${m[1]}">${m[2]}</button>`).join("");
-  return `<div class="chips sprung">${nav}</div>`+html;
+  return artChips+`<div class="chips sprung">${nav}</div>`+html;
 }
 
 function teamBlatt(slug,id){
@@ -463,11 +468,11 @@ function teamBlatt(slug,id){
 }
 
 function spielBlatt(slug,id){
-  const l=S.ligen.find(x=>x.meta.slug===slug); const s=l&&l.spiele.find(x=>String(x.id)===String(id)); if(!s) return;
-  const vergleich=l.spiele.filter(x=>x!==s&&x.status==="beendet"&&((String(x.heimId)===String(s.heimId)&&String(x.gastId)===String(s.gastId))||(String(x.heimId)===String(s.gastId)&&String(x.gastId)===String(s.heimId))));
+  const l=S.ligen.find(x=>x.meta.slug===slug); const s=l&&(l.spiele.find(x=>String(x.id)===String(id))||l.gesamt?.spiele.find(x=>String(x.id)===String(id))); if(!s) return;
+  const vergleich=(l.gesamt?l.gesamt.spiele:l.spiele).filter(x=>x!==s&&x.status==="beendet"&&((String(x.heimId)===String(s.heimId)&&String(x.gastId)===String(s.gastId))||(String(x.heimId)===String(s.gastId)&&String(x.gastId)===String(s.heimId))));
   const zh=l.tabelle.find(t=>String(t.teamId)===String(s.heimId)), zg=l.tabelle.find(t=>String(t.teamId)===String(s.gastId));
   $("#blatt-innen").innerHTML=`<button class="zu" onclick="blatt.close()" aria-label="Schließen">×</button>
-    <h2 style="margin-top:4px">${esc(l.meta.kurz)}${s.runde?" · "+s.runde+". Spieltag":""}</h2>
+    <h2 style="margin-top:4px">${esc(l.meta.kurz)}${s.phase?" · "+esc(s.phase):""}${s.runde?" · "+s.runde+". Spieltag":""}</h2>
     <div class="karte">${spielZeile(l,s)}${s.halle?`<a class="route" href="${esc(routeUrl(l,s))}" target="_blank" rel="noopener">${PIN} ${esc(s.halle)} <b>Route ↗</b></a>`:""}</div>
     <div id="verlauf-box">${s.status==="beendet"||s.status==="live"?'<div class="karte leer">Spielverlauf wird geladen …</div>':""}</div>
     ${zh&&zg?`<h2>Vor dem Spiel</h2><div class="karte"><div class="zwei">
@@ -748,7 +753,7 @@ function seiteGegner(l,id){
   const na=naechstesSpiel(l,id);
   if(!na) return `<div class="karte leer" style="margin-top:12px">Kein kommendes Spiel angesetzt.</div>`;
   const heim=String(na.heimId)===String(id), gid=heim?na.gastId:na.heimId, gname=teamName(l,gid);
-  const A=kennzahlen(l,id), B=kennzahlen(l,gid);
+  const lk=mitGesamt(l), A=kennzahlen(lk,id), B=kennzahlen(lk,gid);
   const zeilen=[
     ["Tabellenplatz", k=>k.t?k.t.platz+".":"–"],
     ["Punkte", k=>k.t?pkt(k.t):"–"],
@@ -950,6 +955,7 @@ document.addEventListener("click",e=>{
   const sb=e.target.closest("[data-schieb]"); if(sb){ const i=sb.dataset.schieb.lastIndexOf("|"), k=sb.dataset.schieb.slice(0,i), d=+sb.dataset.schieb.slice(i+1);
     const r=alleMeineTeams().map(x=>x.key), j=r.indexOf(k), n=j+d; if(n<0||n>=r.length) return;
     [r[j],r[n]]=[r[n],r[j]]; const p=prefs(); p.reihenfolge=r; prefsSpeichern(p); zeichne(); return; }
+  const sta=e.target.closest("[data-statart]"); if(sta){S.statArt=sta.dataset.statart;zeichne();return;}
   const au=e.target.closest("[data-ausz]"); if(au){S.auszArt=au.dataset.ausz;zeichne();return;}
   const st=e.target.closest("[data-start]"); if(st){S.start=st.dataset.start;S.bearbeiten=false;zeichne();scrollTo(0,0);return;}
   const za=e.target.closest("[data-zahl]"); if(za){S.zahlArt=za.dataset.zahl;zeichne();return;}
