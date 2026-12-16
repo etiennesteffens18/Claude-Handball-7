@@ -16,16 +16,16 @@
       "link": "https://www.handball.net/ligen/9518?phaseId=14032&season_id=2627&fed_id=1"
     },
     {
-      "slug": "jblh-b-vr8",
-      "name": "Jugendbundesliga B-Jugend männlich – Vorrunde 8",
-      "kurz": "U17 · JBLH VR8",
+      "slug": "jblh-b-mrd",
+      "name": "Jugendbundesliga B-Jugend männlich – Meisterrunde D",
+      "kurz": "U17 · JBLH MR D",
       "quelle": "handballnet",
-      "phase_id": 14046,
+      "phase_id": 17928,
       "jugend": true,
       "meine_teams": [
         87032
       ],
-      "link": "https://www.handball.net/ligen/9520?phaseId=14046&season_id=2627&fed_id=1"
+      "link": "https://www.handball.net/ligen/9520?phaseId=17928&season_id=2627&fed_id=1"
     },
     {
       "slug": "3liga-sued",
@@ -148,6 +148,18 @@
       "namen": {
         "TSV N'hausen/F 3": "TSV Neuhausen/F. 3"
       }
+    },
+    {
+      "slug": "jblh-b-vr8",
+      "name": "Jugendbundesliga B-Jugend männlich – Vorrunde 8",
+      "kurz": "U17 · JBLH VR8",
+      "quelle": "handballnet",
+      "phase_id": 14046,
+      "jugend": true,
+      "meine_teams": [
+        87032
+      ],
+      "link": "https://www.handball.net/ligen/9520?phaseId=14046&season_id=2627&fed_id=1"
     }
   ],
   "_beispiele_fuer_spaeter": [
